@@ -373,9 +373,13 @@ body.rec .adov{display:none!important}
 .tapbox.t2 .thl{left:12%;width:76.2%}
 
 .tapbox.t3 #tpWarga{top:60.6%!important}
+
+body.gate::before{content:"";position:fixed;inset:0;z-index:30;background:rgba(8,20,30,.72);backdrop-filter:blur(3px)}
+body.gate .card{z-index:31;bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:calc(100vh - 40px);overflow:auto}
+body.gate .card .x,body.gate #cBack{display:none!important}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v39</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v40</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -1062,7 +1066,8 @@ $("bMsg").onclick=()=>{$("card").classList.remove("on");$("rank").classList.remo
 let me=null,uTok=null,afterLogin=null,adPhoto=null;const tipLogin=t=>{const n=$("lNote");if(n){n.className="note bad";n.textContent=t;}};try{uTok=localStorage.getItem("l38-utok");}catch(e){}
 const provShort=i=>EMB_CODE[i].charAt(0)+EMB_CODE[i].slice(1).toLowerCase();
 function setMe(m){me=m||null;$("bLogin").textContent=me?"👤 @"+me.uname:"👤 Masuk";}
-async function loadMe(){if(!uTok){setMe(null);return;}try{const m=await rpc("l38_me",{p_token:uTok});if(m&&m.uname)setMe(m);else{uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);}}catch(e){}}
+const GATE_SKIP=(location.pathname.includes("/admin/")||location.hash==="#admin")&&!location.search.includes("gate");function gateOn(){if(GATE_SKIP||me)return;document.body.classList.add("gate");loginCard("in");}function gateOff(){document.body.classList.remove("gate");}
+async function loadMe(){if(!uTok){setMe(null);gateOn();return;}try{const m=await rpc("l38_me",{p_token:uTok});if(m&&m.uname)setMe(m);else{uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);gateOn();}}catch(e){}}
 loadMe();
 async function loadUserRank(){try{userRank=await rpc("l38_user_rank",{})||[];}catch(e){userRank=userRank||[];}if(rankTab==="pt"&&rankSub==="user"&&$("rank").classList.contains("on"))renderUserRank();}
 function renderUserRank(){const L=userRank;
@@ -1075,7 +1080,7 @@ function renderUserRank(){const L=userRank;
 function loginCard(mode){
  const reg=mode==="reg";listCard(reg?"🙋 Daftar Akun":"👤 Masuk",reg?"Poinmu tersimpan di akun dan namamu masuk peringkat Kontribusi Penonton":"Masuk untuk menyimpan poin tap-mu",[[""]],"",null);$("cBody").innerHTML="";
  $("cAdm").innerHTML=`<form class="adf" id="lgF"><label for="lU">Username</label><input id="lU" maxlength="21" required placeholder="nama.kamu" autocomplete="username" autocapitalize="off">
- <label for="lP">Kata sandi</label><input id="lP" type="password" minlength="6" maxlength="72" required autocomplete="${reg?"new-password":"current-password"}" placeholder="minimal 6 karakter">
+ <label for="lP">${reg?"PIN (4 angka)":"PIN"}</label><input id="lP" type="password" inputmode="numeric" ${reg?'pattern="[0-9]{4}" maxlength="4"':'maxlength="72"'} required autocomplete="${reg?"new-password":"current-password"}" placeholder="${reg?"contoh: 1234":"PIN 4 angka"}">
  ${reg?`<label for="lProv">Provinsi</label><select id="lProv">${P.map(p=>`<option value="${p.i}">${esc(p.name)}</option>`).join("")}</select>
  <label for="lCitySel">Kota / Kabupaten</label><select id="lCitySel"></select><input id="lCity" maxlength="40" placeholder="Ketik Kota/Kabupaten Tempat Tinggalmu" style="display:none;margin-top:8px">`:""}
  <button class="send" type="submit">${reg?"🙋 Daftar":"👤 Masuk"}</button><p class="note" id="lNote">${reg?"Username: 3–20 huruf kecil, angka, titik atau garis bawah.":""}</p>
@@ -1083,10 +1088,11 @@ function loginCard(mode){
  $("lSw").onclick=()=>loginCard(reg?"in":"reg");
  if(reg){const fill=()=>{$("lCitySel").innerHTML=`<option value="">— Pilih kota/kabupaten —</option>`+(KABKOTA[+$("lProv").value]||[]).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")+`<option value="__own">✏️ Tidak ada di list, ketik sendiri</option>`;$("lCity").style.display="none";$("lCity").value="";};$("lProv").onchange=fill;$("lCitySel").onchange=()=>{const own=$("lCitySel").value==="__own";$("lCity").style.display=own?"block":"none";$("lCity").value=own?"":$("lCitySel").value;if(own)$("lCity").focus();};fill();}
  $("lgF").onsubmit=async e=>{e.preventDefault();const n=$("lNote"),btn=e.target.querySelector(".send");btn.disabled=true;n.className="note";n.textContent="Memproses…";
-  const E={uname:"Username 3–20 karakter: huruf kecil, angka, titik, garis bawah.",pass:"Kata sandi minimal 6 karakter.",city:"Isi kota/kabupaten.",taken:"Username sudah dipakai, pilih yang lain.",limit:"Batas pendaftaran dari jaringan ini tercapai, coba besok.",wrong:"Username atau kata sandi salah.",wait:"Terlalu banyak percobaan, tunggu 15 menit."};
+  const E={uname:"Username 3–20 karakter: huruf kecil, angka, titik, garis bawah.",pass:"PIN harus 4 angka.",city:"Isi kota/kabupaten.",taken:"Username sudah dipakai, pilih yang lain.",limit:"Batas pendaftaran dari jaringan ini tercapai, coba besok.",wrong:"Username atau PIN salah.",wait:"Terlalu banyak percobaan, tunggu 15 menit."};
+  if(reg&&!/^\d{4}$/.test($("lP").value)){n.className="note bad";n.textContent="PIN harus 4 angka.";btn.disabled=false;return;}
   try{let city="";if(reg){const pi=+$("lProv").value,raw=$("lCity").value.trim().replace(/\s+/g," ");const m=(KABKOTA[pi]||[]).find(c=>c.toLowerCase()===raw.toLowerCase()||c.toLowerCase().replace(/^(kota |kab\. )/,"")===raw.toLowerCase());city=m||raw.replace(/\b\w/g,c=>c.toUpperCase());}
    const r=reg?await rpc("l38_register",{p_uname:$("lU").value,p_pass:$("lP").value,p_prov:+$("lProv").value,p_city:city}):await rpc("l38_login",{p_uname:$("lU").value,p_pass:$("lP").value});
-   if(r&&r.ok){uTok=r.token;try{localStorage.setItem("l38-utok",uTok);}catch(e){}setMe(r.me);userRank=null;const f=afterLogin;afterLogin=null;if(reg&&r.house){reloadMap(r.me);return;}f?f():accountCard();return;}
+   if(r&&r.ok){gateOff();uTok=r.token;try{localStorage.setItem("l38-utok",uTok);}catch(e){}setMe(r.me);userRank=null;const f=afterLogin;afterLogin=null;if(reg&&r.house){reloadMap(r.me);return;}f?f():accountCard();return;}
    n.className="note bad";n.textContent=E[r&&r.err]||"Gagal, coba lagi.";}
   catch(err){n.className="note bad";n.textContent="Gagal terhubung, cek internet.";}
   btn.disabled=false;};}
@@ -1101,7 +1107,7 @@ async function accountCard(){if(!me){loginCard("in");return;}await loadMe();if(!
  $("bMyProv").onclick=()=>openTap(me.prov);$("cBody").onclick=null;
  $("cAdm").innerHTML=`<div class="adbtns"><button class="lihat" id="bMyRank">🏆 Lihat peringkat</button><button class="lihat" id="bOut" style="background:#555;box-shadow:0 2px 0 #222">Keluar</button></div>`;
  $("bMyRank").onclick=()=>{$("card").classList.remove("on");rankTab="pt";rankSub="user";userRank=null;renderRank();$("rank").classList.add("on");};
- $("bOut").onclick=async()=>{try{await rpc("l38_logout",{p_token:uTok});}catch(e){}uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);$("card").classList.remove("on");};}
+ $("bOut").onclick=async()=>{try{await rpc("l38_logout",{p_token:uTok});}catch(e){}uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);$("card").classList.remove("on");gateOn();};}
 $("bLogin").onclick=()=>{$("rank").classList.remove("on");me?accountCard():loginCard("in");};
 $("rX").onclick=()=>$("rank").classList.remove("on");
 document.querySelectorAll(".rtabs button").forEach(b=>b.onclick=()=>{rankTab=b.dataset.t;renderRank();});document.querySelectorAll("#rSub button").forEach(b=>b.onclick=()=>{rankSub=b.dataset.s;renderRank();if(rankSub==="user")loadUserRank();});
