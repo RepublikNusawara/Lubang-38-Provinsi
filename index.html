@@ -172,7 +172,7 @@ body.rec .mapbtn,body.rec .rank{display:none!important}
 .tsb .own{margin-top:1cqw;padding:1.6cqw 0 .6cqw;border-top:3px solid #ffc93c;background:#f7ecd2}.tsb .own label{display:block;padding:0 2.4cqw;margin:0 0 .6cqw;color:#7a1010;font-weight:900;font-size:max(13px,2.1cqw)}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v8</div><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v9</div><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -595,7 +595,7 @@ $("rankImg").src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQQAAACfCAYAAAAf
 $("bRank").onclick=()=>{renderRank();Promise.all([loadPts(),loadAllCityPts()]).then(()=>{if($("rank").classList.contains("on"))renderRank();});$("card").classList.remove("on");$("rank").classList.add("on");};
 $("rX").onclick=()=>$("rank").classList.remove("on");
 document.querySelectorAll(".rtabs button").forEach(b=>b.onclick=()=>{rankTab=b.dataset.t;renderRank();});
-$("rBody").onclick=e=>{const tr=e.target.closest("tr.p");if(!tr)return;const i=+tr.dataset.i;if(tr.classList.contains("c")){$("rank").classList.remove("on");pin.visible=false;focusProv(i,1.1,true);wargaPage(i,tr.dataset.c,()=>{$("card").classList.remove("on");$("rank").classList.add("on");});return;}$("rank").classList.remove("on");pin.visible=false;focusProv(i,1.1,true);provCard(i);};
+$("rBody").onclick=e=>{const tr=e.target.closest("tr.p");if(!tr)return;const i=+tr.dataset.i;if(rankTab==="pt"){$("rank").classList.remove("on");contribPage(i);return;}if(tr.classList.contains("c")){$("rank").classList.remove("on");pin.visible=false;focusProv(i,1.1,true);wargaPage(i,tr.dataset.c,()=>{$("card").classList.remove("on");$("rank").classList.add("on");});return;}$("rank").classList.remove("on");pin.visible=false;focusProv(i,1.1,true);provCard(i);};
 function houseCard(pi,k){$("cBody").onclick=null;const p=P[pi],h=p.houses[k];
  card(k===0?"👑 Rumah Pendiri":"🏠 Rumah Warga",[["Nama",h.user],["Kota",h.city],["Provinsi",p.name],["Penduduk ke-","#"+h.n,"big"],["Status",k===0?"PENDIRI "+p.name:"WARGA "+p.name],["Letak",k===0?"Tanah depan mercusuar":"Tebing, −"+((Math.floor((k-1)/3)+1)*5)+" m"]],k===0);
  const ck=(h.city||"-").trim().toLowerCase(),cc=p.houses.filter(x=>(x.city||"-").trim().toLowerCase()===ck).length;setTot(`Total Warga Kota ${h.city}: ${cc}`);}
@@ -756,6 +756,13 @@ $("tbg").src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
 async function loadPts(){try{const r=await sb("l38_prov?select=prov_id,points");r.forEach(x=>provPts[x.prov_id]=+x.points);}catch(e){}}
 const cityPts={};
 async function loadAllCityPts(){try{const r=await sb("l38_city?select=prov_id,city_key,city_name,points&order=points.desc&limit=2000");(r||[]).forEach(c=>{cityPts[c.prov_id+"|"+c.city_key]={name:c.city_name,pts:+c.points};});}catch(e){}}
+async function contribPage(pi){const back=()=>{$("card").classList.remove("on");$("rank").classList.add("on");renderRank();};
+ const show=list=>{const tot=list.reduce((a,c)=>a+c.pts,0);
+  listCard("💪 Kontribusi Kota "+P[pi].name,`${list.length} kab/kota · ${fmt(tot)} poin`,[["#"],["Kab/Kota"],["Poin",1]],
+   list.length?list.map((c,k)=>`<tr><td>${k<3?MED[k]:k+1}</td><td>${esc(c.name)}</td><td class="nr">${fmt(c.pts)}</td></tr>`).join(""):`<tr><td colspan="3">Belum ada kontribusi kota.</td></tr>`,back);
+  $("cBody").onclick=null;setTot(`Total Poin ${P[pi].name}: ${fmt(provPts[pi])}`);};
+ const local=Object.keys(cityPts).filter(k=>+k.split("|")[0]===pi).map(k=>cityPts[k]).sort((a,b)=>b.pts-a.pts);show(local);
+ try{const r=await sb("l38_city?select=city_key,city_name,points&prov_id=eq."+pi+"&order=points.desc&limit=600");const list=(r||[]).map(c=>({name:c.city_name,pts:+c.points}));list.forEach((c,k)=>{cityPts[pi+"|"+r[k].city_key]=c;});if($("card").classList.contains("on"))show(list);}catch(e){}}
 async function loadCityPts(){if(!myCity){$("tpCityVal").textContent="–";return;}try{const r=await sb("l38_city?select=points&prov_id=eq."+myCity.pi+"&city_key=eq."+encodeURIComponent(myCity.name.toLowerCase()));$("tpCityVal").textContent=fmt(r&&r[0]?r[0].points:0);}catch(e){}}
 const TY=[75.4,79.3,83.2,87.2,91.0];
 function renderTap(){if(tapPi<0)return;const p=P[tapPi];$("tpPoin").textContent=fmt(provPts[tapPi]);$("tpWarga").textContent=fmt(p.houses.length);$("tpCity").textContent=myCity?myCity.name:"Pilih kab/kota ▾";
