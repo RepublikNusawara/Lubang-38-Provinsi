@@ -377,9 +377,11 @@ body.rec .adov{display:none!important}
 body.gate::before{content:"";position:fixed;inset:0;z-index:30;background:rgba(8,20,30,.72);backdrop-filter:blur(3px)}
 body.gate .card{z-index:31;bottom:auto;top:50%;transform:translate(-50%,-50%);max-height:calc(100vh - 40px);overflow:auto}
 body.gate .card .x,body.gate #cBack{display:none!important}
+
+.search .lgn.lgo{right:auto;background:#555;box-shadow:0 2px 0 #222}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v40</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v41</div><button class="lgn" id="bLogin">👤 Masuk</button><button class="lgn lgo" id="bLogout" style="display:none">Keluar</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -1065,7 +1067,8 @@ $("bMsg").onclick=()=>{$("card").classList.remove("on");$("rank").classList.remo
 /* ---------- akun penonton ---------- */
 let me=null,uTok=null,afterLogin=null,adPhoto=null;const tipLogin=t=>{const n=$("lNote");if(n){n.className="note bad";n.textContent=t;}};try{uTok=localStorage.getItem("l38-utok");}catch(e){}
 const provShort=i=>EMB_CODE[i].charAt(0)+EMB_CODE[i].slice(1).toLowerCase();
-function setMe(m){me=m||null;$("bLogin").textContent=me?"👤 @"+me.uname:"👤 Masuk";}
+function setMe(m){me=m||null;$("bLogin").textContent=me?"👤 @"+me.uname:"👤 Masuk";const o=$("bLogout");o.style.display=me?"block":"none";if(me)requestAnimationFrame(()=>{const L=$("bLogin");o.style.right=(L.offsetWidth+16)+"px";});}
+async function doLogout(){try{await rpc("l38_logout",{p_token:uTok});}catch(e){}uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);$("card").classList.remove("on");gateOn();}
 const GATE_SKIP=(location.pathname.includes("/admin/")||location.hash==="#admin")&&!location.search.includes("gate");function gateOn(){if(GATE_SKIP||me)return;document.body.classList.add("gate");loginCard("in");}function gateOff(){document.body.classList.remove("gate");}
 async function loadMe(){if(!uTok){setMe(null);gateOn();return;}try{const m=await rpc("l38_me",{p_token:uTok});if(m&&m.uname)setMe(m);else{uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);gateOn();}}catch(e){}}
 loadMe();
@@ -1107,8 +1110,8 @@ async function accountCard(){if(!me){loginCard("in");return;}await loadMe();if(!
  $("bMyProv").onclick=()=>openTap(me.prov);$("cBody").onclick=null;
  $("cAdm").innerHTML=`<div class="adbtns"><button class="lihat" id="bMyRank">🏆 Lihat peringkat</button><button class="lihat" id="bOut" style="background:#555;box-shadow:0 2px 0 #222">Keluar</button></div>`;
  $("bMyRank").onclick=()=>{$("card").classList.remove("on");rankTab="pt";rankSub="user";userRank=null;renderRank();$("rank").classList.add("on");};
- $("bOut").onclick=async()=>{try{await rpc("l38_logout",{p_token:uTok});}catch(e){}uTok=null;try{localStorage.removeItem("l38-utok");}catch(e){}setMe(null);$("card").classList.remove("on");gateOn();};}
-$("bLogin").onclick=()=>{$("rank").classList.remove("on");me?accountCard():loginCard("in");};
+ $("bOut").onclick=doLogout;}
+$("bLogout").onclick=doLogout;$("bLogin").onclick=()=>{$("rank").classList.remove("on");me?accountCard():loginCard("in");};
 $("rX").onclick=()=>$("rank").classList.remove("on");
 document.querySelectorAll(".rtabs button").forEach(b=>b.onclick=()=>{rankTab=b.dataset.t;renderRank();});document.querySelectorAll("#rSub button").forEach(b=>b.onclick=()=>{rankSub=b.dataset.s;renderRank();if(rankSub==="user")loadUserRank();});
 $("rBody").onclick=e=>{const tr=e.target.closest("tr.p");if(!tr)return;const i=+tr.dataset.i;if(rankTab==="pt"){$("rank").classList.remove("on");contribPage(i);return;}if(tr.classList.contains("c")){$("rank").classList.remove("on");pin.visible=false;focusProv(i,1.1,true);wargaPage(i,tr.dataset.c,()=>{$("card").classList.remove("on");$("rank").classList.add("on");});return;}$("rank").classList.remove("on");pin.visible=false;focusProv(i,1.1,true);provCard(i);};
