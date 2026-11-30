@@ -230,7 +230,7 @@ tr.me td{background:#fff1b8!important}
 body.rec .adov{display:none!important}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v17</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v18</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -675,10 +675,11 @@ let adAll=null,adPage=0;const AD_PER=6;
 const IGSVG=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="#fff"/></svg>`;
 function renderAds(){const pv=+$("adProv").value,q=$("adQ").value.trim().toLowerCase();
  if(!adAll){$("adGrid").innerHTML=`<div class="adempty">Memuat daftar toko…</div>`;$("adPg").innerHTML="";return;}
- const L=adAll.filter(a=>(pv<0||a.prov_id===pv)&&(!q||a.shop.toLowerCase().includes(q)));
+ const AD_DEMO=[{id:-1,prov_id:19,shop:"Kopi Tepi Lubang",ig:"contoh.kopi",descr:"Kopi robusta sangrai sendiri, kirim ke seluruh Indonesia.",demo:1},{id:-2,prov_id:13,shop:"Batik Sekar Ayu",ig:"contoh.batik",descr:"Batik tulis motif klasik, bisa pesan seragam.",demo:1},{id:-3,prov_id:15,shop:"Keripik Pedas Mak Ijah",ig:"contoh.keripik",descr:"Keripik singkong level 1–5, renyah dan gurih.",demo:1}].map(a=>Object.assign(a,{created_at:new Date().toISOString()}));
+ const L=(isAdmin?AD_DEMO.concat(adAll):adAll).filter(a=>(pv<0||a.prov_id===pv)&&(!q||a.shop.toLowerCase().includes(q)));
  const np=Math.max(1,Math.ceil(L.length/AD_PER));adPage=Math.min(adPage,np-1);
  const now=Date.now();
- $("adGrid").innerHTML=L.length?L.slice(adPage*AD_PER,adPage*AD_PER+AD_PER).map(a=>`<div class="adc"><div class="adi"><img src="${embURL(a.prov_id)}" alt=""></div><div class="adt"><b>🏪 ${esc(a.shop)}</b><span class="adp">📍 ${esc(P[a.prov_id].name)}</span><p>${esc(a.descr||"")}</p><a class="adig" href="${IGU(a.ig)}" target="_blank" rel="noopener">${IGSVG}<span>@${esc(a.ig)}</span>›</a></div>${now-new Date(a.created_at).getTime()<3*864e5?'<i class="adnew">New</i>':""}</div>`).join("")
+ $("adGrid").innerHTML=L.length?L.slice(adPage*AD_PER,adPage*AD_PER+AD_PER).map(a=>`<div class="adc"><div class="adi"><img src="${embURL(a.prov_id)}" alt=""></div><div class="adt"><b>🏪 ${esc(a.shop)}</b><span class="adp">📍 ${esc(P[a.prov_id].name)}</span><p>${esc(a.descr||"")}</p>${a.demo?`<span class="adig" style="opacity:.75">${IGSVG}<span>@${esc(a.ig)}</span></span>`:`<a class="adig" href="${IGU(a.ig)}" target="_blank" rel="noopener">${IGSVG}<span>@${esc(a.ig)}</span>›</a>`}</div>${a.demo?'<i class="adnew" style="background:#555">Contoh</i>':now-new Date(a.created_at).getTime()<3*864e5?'<i class="adnew">New</i>':""}</div>`).join("")
   :`<div class="adempty">${q?"Toko tidak ditemukan.":"Belum ada toko"+(pv>=0?" di "+esc(P[pv].name):"")+". Jadilah yang pertama!"}<br><br><button class="lihat" id="adEmptyBtn">🏪 Pasang Iklan Gratis</button></div>`;
  if(!L.length)$("adEmptyBtn").onclick=()=>$("adPasang").click();
  if(np<=1){$("adPg").innerHTML="";return;}
