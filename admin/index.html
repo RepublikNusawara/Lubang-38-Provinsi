@@ -375,7 +375,7 @@ body.rec .adov{display:none!important}
 .tapbox.t3 #tpWarga{top:60.6%!important}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v35</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v36</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -846,9 +846,12 @@ function listCard(title,sum,head,rows,back){$("cAdm").innerHTML="";setTot("");$(
 function cityStats(p){const m=new Map();p.houses.forEach((h,k)=>{const key=(h.city||"-").trim().toLowerCase()||"-";let e=m.get(key);if(!e){e={key,name:(h.city||"-").trim()||"-",list:[]};m.set(key,e);}e.list.push(k);});
  return [...m.values()].map(e=>Object.assign(e,{c:e.list.length,first:p.houses[e.list[0]]})).sort((a,b)=>b.c-a.c||a.name.localeCompare(b.name));}
 const MED=["🥇","🥈","🥉"];
-function cityPage(pi){const p=P[pi],cs=cityStats(p);
- listCard("🏙️ Kota "+p.name,`${cs.length} kota · ${p.houses.length} warga terdaftar`,[["#"],["Nama Kota"],["Terdaftar",1]],
-  cs.length?cs.map((c,k)=>`<tr class="tap" data-c="${esc(c.key)}"><td>${k<3?MED[k]:k+1}</td><td>${esc(c.name)}</td><td class="nr">${c.c} warga</td></tr>`).join("")+`<tr class="ft"><td colspan="3">Tap kota untuk melihat daftar warganya</td></tr>`:`<tr><td colspan="3">Belum ada warga terdaftar.</td></tr>`,()=>provCard(pi));
+function cityPage(pi){const p=P[pi],cs=cityStats(p),all=KABKOTA[pi]||[];const norm=x=>String(x).toLowerCase().replace(/^(kota|kab\.?|kabupaten)\s+/,"").trim();
+ const used=new Set(cs.map(c=>norm(c.name)));const empty=all.filter(n=>!used.has(norm(n)));
+ listCard("🏙️ Kota "+p.name,`${cs.length} dari ${all.length} kab/kota terisi · ${p.houses.length} warga`,[["#"],["Nama Kota"],["Terdaftar",1]],
+  cs.map((c,k)=>`<tr class="tap" data-c="${esc(c.key)}"><td>${k<3?MED[k]:k+1}</td><td>${esc(c.name)}</td><td class="nr">${c.c} warga</td></tr>`).join("")
+  +empty.map((n,k)=>`<tr style="opacity:.55"><td>${cs.length+k+1}</td><td>${esc(n)}</td><td class="nr">0 warga</td></tr>`).join("")
+  +`<tr class="ft"><td colspan="3">${cs.length?"Tap kota untuk melihat daftar warganya":"Belum ada warga terdaftar. Komen provinsi & kotamu!"}</td></tr>`,()=>provCard(pi));
  $("cBody").onclick=e=>{const tr=e.target.closest("tr.tap");if(tr)wargaPage(pi,tr.dataset.c);};setTot(`Total Warga Kota ${p.name}: ${p.houses.length}`);}
 function wargaPage(pi,key,back){const p=P[pi],c=cityStats(p).find(x=>x.key===key);if(!c)return;
  listCard("👥 Warga Kota "+c.name,`${c.c} warga · ${p.name}`,[["No."],["Username"],["Status",1]],
