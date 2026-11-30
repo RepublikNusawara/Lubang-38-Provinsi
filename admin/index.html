@@ -371,9 +371,11 @@ body.rec .adov{display:none!important}
 .tapbox.t2 .trow{left:25.2%;width:61.8%}
 .tapbox.t2 .trk{left:18.4%}
 .tapbox.t2 .thl{left:12%;width:76.2%}
+
+.tapbox.t3 #tpWarga{top:60.6%!important}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v32</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v33</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -1269,14 +1271,14 @@ async function contribPage(pi){const back=()=>{$("card").classList.remove("on");
  try{const r=await sb("l38_city?select=city_key,city_name,points&prov_id=eq."+pi+"&order=points.desc&limit=600");const list=(r||[]).map(c=>({name:c.city_name,pts:+c.points}));list.forEach((c,k)=>{cityPts[pi+"|"+r[k].city_key]=c;});if($("card").classList.contains("on"))show(list);}catch(e){}}
 async function loadCityPts(){if(!myCity){$("tpCityVal").textContent="–";return;}try{const r=await sb("l38_city?select=points&prov_id=eq."+myCity.pi+"&city_key=eq."+encodeURIComponent(myCity.name.toLowerCase()));$("tpCityVal").textContent=fmt(r&&r[0]?r[0].points:0);fitTap();}catch(e){}}
 const TY1=[75.4,79.3,83.2,87.2,91.0],TY2=[76.1,79.7,83.3,86.8,90.4];let TY=TY1;
-const TAPD=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]);let KB_SRC=null;const TAP_BASE=location.pathname.includes("/admin/")?"../tap/":"tap/";
+const TAPD=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,25,26,27,28,29,30,31,32,33,34,35,36,37]),TAP3=new Set([26,27,28,29,31,34,35,36,37]);let KB_SRC=null;const TAP_BASE=location.pathname.includes("/admin/")?"../tap/":"tap/";
 function renderTap(){if(tapPi<0)return;const p=P[tapPi];$("tpPoin").textContent=fmt(provPts[tapPi]);$("tpWarga").textContent=fmt(p.houses.length);$("tpCity").textContent=myCity?myCity.name:"Pilih kab/kota ▾";
  const rk=P.map(q=>q.i).sort((a,b)=>provPts[b]-provPts[a]||a-b);let top=rk.slice(0,5);if(rk.indexOf(tapPi)>4)top=rk.slice(0,4).concat([tapPi]);
  $("tpRows").innerHTML=top.map((pi,k)=>{const r=rk.indexOf(pi)+1,y=TY[k];return (pi===tapPi?`<div class="thl" style="top:${y}%"></div>`:"")+(k>2?`<div class="trk" style="top:${y}%">${r}</div>`:"")+`<div class="trow" style="top:${y}%"><img src="${embURL(pi)}" alt=""><span>${esc(P[pi].name)}</span><span class="p">${fmt(provPts[pi])}</span></div>`;}).join("");fitTap();}
 function fitIn(el,frac,base,min){if(!el)return;const W=$("tapbox").clientWidth*frac;let f=base;el.style.fontSize=f+"cqw";while(el.offsetWidth>W&&f>min){f-=.15;el.style.fontSize=f+"cqw";}}
-function fitTap(){fitIn($("tpPoin"),.31,6.2,2);fitIn($("tpWarga"),.2,4,1.6);fitIn($("tpCityVal"),.18,2.8,1.2);document.querySelectorAll("#tpRows .trow .p").forEach(e=>fitIn(e,.17,2,1));}
+function fitTap(){fitIn($("tpPoin"),.31,6.2,2);fitIn($("tpWarga"),.2,$("tapbox").classList.contains("t3")?3.1:4,1.4);fitIn($("tpCityVal"),.18,2.8,1.2);document.querySelectorAll("#tpRows .trow .p").forEach(e=>fitIn(e,.17,2,1));}
 function tapMsg(t){const m=$("tpMsg");m.textContent=t;m.classList.add("on");clearTimeout(m._h);m._h=setTimeout(()=>m.classList.remove("on"),2200);}
-async function openTap(pi){tapPi=pi;myCity=null;try{myCity=JSON.parse(localStorage.getItem("l38-city-"+pi)||"null");}catch(e){}if(myCity&&myCity.pi!==pi)myCity=null;if(!myCity&&me&&me.prov===pi)myCity={pi,name:me.city};const nd=TAPD.has(pi),kb=pi===19||nd;if(!KB_SRC)KB_SRC=$("tbg").src;$("tbg").src=nd?TAP_BASE+pi+".jpg":KB_SRC;$("tapbox").classList.toggle("t2",nd);TY=nd?TY2:TY1;["tpTitle","tpPoinLbl","tpWargaLbl"].forEach(id=>$(id).classList.toggle("on",!kb));
+async function openTap(pi){tapPi=pi;myCity=null;try{myCity=JSON.parse(localStorage.getItem("l38-city-"+pi)||"null");}catch(e){}if(myCity&&myCity.pi!==pi)myCity=null;if(!myCity&&me&&me.prov===pi)myCity={pi,name:me.city};const nd=TAPD.has(pi),kb=pi===19||nd;if(!KB_SRC)KB_SRC=$("tbg").src;$("tbg").src=nd?TAP_BASE+pi+".jpg":KB_SRC;$("tapbox").classList.toggle("t2",nd);$("tapbox").classList.toggle("t3",TAP3.has(pi));TY=nd?TY2:TY1;["tpTitle","tpPoinLbl","tpWargaLbl"].forEach(id=>$(id).classList.toggle("on",!kb));
  $("tpTitle").textContent=P[pi].name.toUpperCase();$("tpPoinLbl").innerHTML="Poin<br>"+esc(P[pi].name);$("tpWargaLbl").innerHTML="Warga<br>"+esc(P[pi].name);
  const ec=$("tpEmb");ec.style.display=kb?"none":"block";if(!kb){const x=ec.getContext("2d");x.clearRect(0,0,200,240);x.drawImage(emblemCanvas(pi),0,0);}
  $("tapov").classList.add("on");$("card").classList.remove("on");renderTap();await loadPts();renderTap();loadCityPts();
