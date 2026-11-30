@@ -286,9 +286,13 @@ body.rec .adov{display:none!important}
 .fta,.fin{border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important;margin:0!important;border-radius:0!important;width:auto}
 .adbx{margin:auto 0}
 .dth.e{opacity:1;background:linear-gradient(#f7ecdb,#efdfc8);color:#b59a78;font-size:calc(40px*var(--s))}
+
+.fadm{display:none;border:calc(3px*var(--s)) solid #c4161c!important;border-radius:999px;background:#fff8ec;font:600 calc(24px*var(--s)) Fredoka,sans-serif;color:#2a1206;padding:0 calc(16px*var(--s));box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fadm.on{display:block}
+.adov{background:rgba(10,20,30,.88)}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v20</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v21</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -359,7 +363,7 @@ body.rec .adov{display:none!important}
 <a class="adhit2" id="fDm" href="https://www.instagram.com/republiknusawara/" target="_blank" rel="noopener" aria-label="DM Instagram @republiknusawara"></a>
 <textarea class="fta" id="fDesc" maxlength="300" placeholder="Jelaskan produk yang kamu jual, keunggulan, variasi, harga (jika ada), dll." aria-label="Deskripsi Jualan"></textarea><div class="fcnt" id="fDescN">0 / 300</div>
 <textarea class="fta" id="fMsg" maxlength="300" placeholder="Contoh: Mohon ditayangkan di provinsi DKI Jakarta." aria-label="Pesan untuk Admin"></textarea><div class="fcnt" id="fMsgN">0 / 300</div>
-<button class="adhit2" id="fSend" aria-label="Kirim"></button><div class="ftoast" id="fToast"></div></div></div>
+<select class="fadm" id="fProv" aria-label="Provinsi iklan (admin)"></select><button class="adhit2" id="fSend" aria-label="Kirim"></button><div class="ftoast" id="fToast"></div></div></div>
 <div class="adov" id="dtov" role="dialog" aria-label="Detail Toko"><div class="adbx" id="dtbox"><img class="adbg" id="dtBg" alt="Detail Toko Iklan Gratis">
 <button class="adhit2" id="dtBack" aria-label="Kembali"></button><div class="dph" id="dtPh"></div>
 <div class="dname" id="dtName"></div><div class="dprov" id="dtProv"></div><div class="dsd" id="dtSd"></div>
@@ -782,7 +786,7 @@ $("fmBg").src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgFBgcGBQ
 let fPhotos=[];
 function fPos(){const set=(id,x,y,w,h)=>{$(id).style.cssText+=";"+PX(x,y,w,h);};
  set("fmBack",22,18,233,80);set("fmX",912,15,93,90);set("fmName",200,494,755,46);set("fIg",200,600,755,46);set("fDm",728,867,245,48);
- set("fDesc",178,1008,780,84);set("fDescN",842,965,120,34);set("fMsg",178,1176,780,74);set("fMsgN",842,1130,120,34);set("fSend",218,1288,585,110);set("fmAdd",457,692,104,110);
+ set("fDesc",178,1008,780,84);set("fDescN",842,965,120,34);set("fMsg",178,1176,780,74);set("fMsgN",842,1130,120,34);set("fSend",218,1288,585,110);set("fProv",262,410,500,46);set("fmAdd",457,692,104,110);
  set("dtBack",18,20,222,72);set("dtPh",45,282,295,346);set("dtName",472,283,380,60);set("dtProv",432,357,470,42);set("dtSd",376,410,580,116);set("dtIg",370,540,602,92);set("dtDesc",128,744,820,136);set("dtVisit",108,1205,807,100);}
 fPos();
 function fSlots(){const X=[573,674,775,875];let h="";const full=fPhotos.length>=5;$("fmAdd").style.display=full?"none":"block";
@@ -793,17 +797,20 @@ function toJpeg(f){return new Promise(res=>{const im=new Image(),u=URL.createObj
 $("fFile").onchange=async()=>{const fs=[...$("fFile").files];$("fFile").value="";for(const f of fs){if(fPhotos.length>=5)break;if(f.size>5*1024*1024){fToast("Foto maksimal 5 MB per foto.",0);continue;}const d=await toJpeg(f);if(d){fPhotos.push(d);fSlots();}else fToast("Foto gagal diproses, coba foto lain.",0);}};
 const fCnt=()=>{$("fDescN").textContent=$("fDesc").value.length+" / 300";$("fMsgN").textContent=$("fMsg").value.length+" / 300";};$("fDesc").oninput=fCnt;$("fMsg").oninput=fCnt;
 let fTT=null;function fToast(t,ok){const e=$("fToast");e.textContent=t;e.className="ftoast on "+(ok?"ok":"bad");e.style.cssText+=";"+PX(80,1262-8,864,0).replace(/height:[^;]*/,"height:auto");clearTimeout(fTT);fTT=setTimeout(()=>e.classList.remove("on"),ok?4000:3500);}
-function adForm(pi){if(!me){afterLogin=()=>adForm(pi);["adov","fmov","dtov"].forEach(id=>$(id).classList.remove("on"));loginCard("in");tipLogin("Masuk dulu untuk memasang iklan gratis.");return;}
+function adForm(pi){if(isAdmin&&adminKey){$("fProv").innerHTML=`<option value="">🛠️ Admin: pilih provinsi iklan</option>`+P.map(p=>`<option value="${p.i}">${esc(p.name)}</option>`).join("");$("fProv").value=pi!=null&&pi>=0?String(pi):"";$("fProv").classList.add("on");
+  $("card").classList.remove("on");["adov","dtov"].forEach(id=>$(id).classList.remove("on"));$("fmov").classList.add("on");$("fmov").scrollTop=0;adScale();fSlots();fCnt();$("fMsg").placeholder="Catatan admin (opsional)";return;}
+ $("fProv").classList.remove("on");if(!me){afterLogin=()=>adForm(pi);["adov","fmov","dtov"].forEach(id=>$(id).classList.remove("on"));loginCard("in");tipLogin("Masuk dulu untuk memasang iklan gratis.");return;}
  $("card").classList.remove("on");$("adov").classList.remove("on");$("dtov").classList.remove("on");$("fmov").classList.add("on");$("fmov").scrollTop=0;adScale();fSlots();fCnt();
  $("fMsg").placeholder="Contoh: Mohon ditayangkan di provinsi "+P[me.prov].name+".";}
 $("fmBack").onclick=()=>adsPage(adFrom);$("fmX").onclick=()=>$("fmov").classList.remove("on");
 $("fSend").onclick=async()=>{if($("fSend").disabled)return;
  const shop=$("fmName").value.trim(),ig=$("fIg").value.trim(),desc=$("fDesc").value.trim();
  if(shop.length<2)return fToast("Nama Toko wajib diisi (2–40 karakter).",0);if(!ig)return fToast("Username Instagram wajib diisi.",0);if(desc.length<5)return fToast("Deskripsi Jualan wajib diisi.",0);
- const E={login:"Sesi login habis, silakan masuk lagi.",shop:"Nama toko minimal 2 huruf.",ig:"Username Instagram tidak valid (huruf, angka, titik, garis bawah).",desc:"Deskripsi Jualan wajib diisi.",photo:"Foto gagal diproses, coba foto lain.",slow:"Tunggu 1 menit sebelum mengirim lagi.",limit:"Batas 5 kiriman per hari sudah tercapai.",dup:"Instagram ini sudah terdaftar di provinsimu."};
+ const E={key:"Kunci admin tidak valid, buka ulang link admin.",prov:"Pilih provinsi iklan.",login:"Sesi login habis, silakan masuk lagi.",shop:"Nama toko minimal 2 huruf.",ig:"Username Instagram tidak valid (huruf, angka, titik, garis bawah).",desc:"Deskripsi Jualan wajib diisi.",photo:"Foto gagal diproses, coba foto lain.",slow:"Tunggu 1 menit sebelum mengirim lagi.",limit:"Batas 5 kiriman per hari sudah tercapai.",dup:"Instagram ini sudah terdaftar di provinsimu."};
+ const adm=isAdmin&&adminKey;if(adm&&$("fProv").value==="")return fToast("Admin: pilih provinsi iklan dulu (kotak merah di atas).",0);
  $("fSend").disabled=true;fToast("Mengirim…",1);
- try{const r=await rpc("l38_ad_submit5",{p_token:uTok,p_shop:shop,p_ig:ig,p_desc:desc,p_msg:$("fMsg").value,p_photos:fPhotos});
-  if(r&&r.ok){fToast("✅ Terkirim! Tokomu menunggu persetujuan admin.",1);["fmName","fIg","fDesc","fMsg"].forEach(id=>$(id).value="");fPhotos=[];fSlots();fCnt();refreshBadge();}
+ try{const r=adm?await rpc("l38_ad_admin_add",{p_key:adminKey,p_prov:+$("fProv").value,p_shop:shop,p_ig:ig,p_desc:desc,p_msg:$("fMsg").value,p_photos:fPhotos}):await rpc("l38_ad_submit5",{p_token:uTok,p_shop:shop,p_ig:ig,p_desc:desc,p_msg:$("fMsg").value,p_photos:fPhotos});
+  if(r&&r.ok){fToast(r.admin?"✅ Iklan langsung tayang di Daftar Toko.":"✅ Terkirim! Tokomu menunggu persetujuan admin.",1);if(r.admin)adAll=null;["fmName","fIg","fDesc","fMsg"].forEach(id=>$(id).value="");fPhotos=[];fSlots();fCnt();refreshBadge();}
   else{fToast(E[r&&r.err]||"Gagal mengirim, coba lagi.",0);if(r&&r.err==="login"){setMe(null);uTok=null;try{localStorage.removeItem("l38-utok");}catch(x){}}}}
  catch(err){fToast("Gagal mengirim, cek koneksi.",0);}
  $("fSend").disabled=false;};
