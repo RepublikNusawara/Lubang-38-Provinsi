@@ -373,7 +373,7 @@ body.rec .adov{display:none!important}
 .tapbox.t2 .thl{left:12%;width:76.2%}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v30</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v31</div><button class="lgn" id="bLogin">👤 Masuk</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -487,15 +487,15 @@ uniform float t;varying vec3 vP;
 void main(){float r=length(vP.xz);float a=atan(vP.z,vP.x);float flow=r*.025+t*.9;
  float w1=fbm(vec2(a*70.,flow)),w2=fbm(vP.xz*.004+vec2(t*.03,-t*.02));
  float near=smoothstep(RIN+230.,RIN,r);
- vec3 c=mix(vec3(.08,.42,.55),vec3(.30,.74,.78),clamp(w1*.6+w2*.6-.2+near*.5,0.,1.));
+ vec3 c=mix(vec3(.13,.55,.66),vec3(.42,.82,.84),clamp(w1*.55+w2*.55-.15+near*.45,0.,1.));
  c+=smoothstep(.72,.95,w1*.7+w2*.5)*.22;
- float fl2=r*.012+t*(1.4+near*2.5);float st=smoothstep(.62,.9,n2(vec2(a*900.,fl2*2.)))*.7+smoothstep(.7,.95,n2(vec2(a*2200.,fl2*5.)))*.5;
+ float fl2=r*.012+t*(1.4+near*2.5);float st=smoothstep(.6,.92,n2(vec2(a*1400.,fl2*.6)))*.8+smoothstep(.68,.95,n2(vec2(a*3200.,fl2*1.2)))*.6;
  float ps=fract((a+6.2831853)/SLC);float pil=step(ps,PFC);
  float rim=pil*smoothstep(ROUT+60.,ROUT,r)*step(ROUT-5.,r);
  float chan=(1.-pil)*smoothstep(ROUT+80.,RIN,r);
  float foamN=n2(vec2(a*400.,flow*6.))*.6+n2(vec2(a*120.,flow*2.))*.6;
  float foam=clamp((near*1.1+rim*1.2+chan*.6)*foamN-.25,0.,1.);
-float chs=(1.-pil)*smoothstep(ROUT+500.,RIN,r);c=mix(c,vec3(.85,.97,.98),st*(.25+chs*.6));
+float chs=(1.-pil)*smoothstep(ROUT+500.,RIN,r);c=mix(c,vec3(.92,.99,1.),st*(.35+chs*.55));
  c=mix(c,vec3(.96,.98,.99),foam);c=mix(c,vec3(.81,.9,.95),smoothstep(3600.,11500.,r));
  gl_FragColor=vec4(c,1.);}`)}));
 ocean.rotation.x=-Math.PI/2;S.add(ocean);
@@ -566,15 +566,15 @@ void main(){float d=max(TOPV-vP.y,0.);float q=sqrt(d+25.)*2.6-t*7.;
  float s=fbm(vec2(vU.x*28.,q*.55)),s2=n2(vec2(vU.x*90.,q*1.6));
  vec3 c=mix(vec3(.62,.78,.84),vec3(1.,1.,1.),clamp(s*1.05+s2*.4-.05,0.,1.));
  c=mix(c,vec3(1.),smoothstep(40.,0.,d)*.6);
- float al=.92*smoothstep(0.,.12,vU.x)*smoothstep(1.,.88,vU.x);al*=.75+.25*s;
+ float al=.97*smoothstep(0.,.08,vU.x)*smoothstep(1.,.92,vU.x);al*=.85+.15*s;c*=.88+.12*smoothstep(.2,.8,n2(vec2(vU.x*14.,q*.2)));
  gl_FragColor=vec4(fogit(c,vP.y),al);}`)});
 
-function lipGeo(b0,b1){const NA=10,NS=12,pos=[],uv=[],idx=[];for(let j=0;j<=NS;j++){const s=j/NS;const r=RIN+6-36*(1-(1-s)*(1-s)),y=TOP+.6-52*s*s;for(let i=0;i<=NA;i++){const a=b0+(b1-b0)*i/NA;pos.push(Math.cos(a)*r,y,Math.sin(a)*r);uv.push(i/NA,s);}}
+function lipGeo(b0,b1){const NA=10,NS=12,pos=[],uv=[],idx=[];for(let j=0;j<=NS;j++){const s=j/NS;const r=RIN+10-58*(1-(1-s)*(1-s)),y=TOP+.6-95*s*s;for(let i=0;i<=NA;i++){const a=b0+(b1-b0)*i/NA;pos.push(Math.cos(a)*r,y,Math.sin(a)*r);uv.push(i/NA,s);}}
  for(let j=0;j<NS;j++)for(let i=0;i<NA;i++){const k=j*(NA+1)+i;idx.push(k,k+NA+1,k+1,k+1,k+NA+1,k+NA+2);}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
 const lipMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,side:THREE.DoubleSide,depthWrite:false,vertexShader:VS,fragmentShader:GL+`uniform float t;varying vec2 vU;varying vec3 vP;
 void main(){float q=vU.y*3.-t*1.6;float s=fbm(vec2(vU.x*30.,q*2.)),s2=n2(vec2(vU.x*110.,q*6.));
- vec3 c=mix(vec3(.30,.70,.78),vec3(1.),clamp(vU.y*1.3+s*.6+s2*.3-.3,0.,1.));
+ vec3 c=mix(vec3(.28,.72,.80),vec3(1.),clamp(vU.y*1.1+s*.7+s2*.35-.35,0.,1.));c*=.9+.1*sin(vU.x*60.+s*6.);
  float al=.95*smoothstep(0.,.08,vU.x)*smoothstep(1.,.92,vU.x);gl_FragColor=vec4(c,al);}`});
 const pillars=[],P=[];
 for(let i=0;i<NP;i++){
@@ -585,7 +585,7 @@ for(let i=0;i<NP;i++){
  const cap=new THREE.ExtrudeGeometry(sector(RIN-2,ROUT+2,a0-.002,a1+.002),{depth:7,bevelEnabled:false,curveSegments:1});
  cap.rotateX(Math.PI/2);cap.translate(0,LY,0);const cm=new THREE.Mesh(cap,grassMat);cm.userData.i=i;S.add(cm);pillars.push(cm);
  const b0=a1-.006,b1=(i+1)*SL+.006;
- const fg=new THREE.CylinderGeometry(RIN-30,RIN-30,HGT-50,6,1,true,Math.PI/2-b1,b1-b0);fg.translate(0,TOP-50-(HGT-50)/2,0);S.add(new THREE.Mesh(fg,fallMat));S.add(new THREE.Mesh(lipGeo(b0,b1),lipMat));
+ const fw0=b0-.004,fw1=b1+.004;const fg=new THREE.CylinderGeometry(RIN-48,RIN-48,HGT-90,8,1,true,Math.PI/2-fw1,fw1-fw0);fg.translate(0,TOP-90-(HGT-90)/2,0);S.add(new THREE.Mesh(fg,fallMat));S.add(new THREE.Mesh(lipGeo(b0,b1),lipMat));
  for(const [v0,v1] of [[a0,a0+SL*.09],[a1-SL*.09,a1]]){const vg=new THREE.CylinderGeometry(RIN-2,RIN-2,HGT*.8,2,1,true,Math.PI/2-v1,v1-v0);vg.translate(0,TOP-HGT*.4,0);S.add(new THREE.Mesh(vg,fallMat));}
  P.push({i,name:PROV[i][0],reg:PROV[i][1],am,houses:[],founder:null,lit:false,bb:{img:null,t1:"",t2:"",bg:"#d7262f"}});
 }
