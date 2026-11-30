@@ -170,9 +170,13 @@ body.rec .mapbtn,body.rec .rank{display:none!important}
 .rank .cp{color:#7a5534;font-size:12px;font-weight:700;white-space:nowrap}
 .tsb .it.other{justify-content:center;color:#7a1010;font-weight:900;border-top:2px solid rgba(74,50,30,.2)}
 .tsb .own{margin-top:1cqw;padding:1.6cqw 0 .6cqw;border-top:3px solid #ffc93c;background:#f7ecd2}.tsb .own label{display:block;padding:0 2.4cqw;margin:0 0 .6cqw;color:#7a1010;font-weight:900;font-size:max(13px,2.1cqw)}
+.trow span:not(.p){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow .p{flex:none;padding-left:1.5cqw}
+.rank td.pt,.rank td.nr{font-variant-numeric:tabular-nums}.rank td.pt{min-width:90px;padding-left:14px}.rank th:last-child,.rank td:last-child{padding-right:10px}
+.card table.kl td.nr{min-width:90px;padding-left:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tsb .it small{flex:none;padding-left:12px;font-variant-numeric:tabular-nums}.tsb .it span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v9</div><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v10</div><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -763,11 +767,13 @@ async function contribPage(pi){const back=()=>{$("card").classList.remove("on");
   $("cBody").onclick=null;setTot(`Total Poin ${P[pi].name}: ${fmt(provPts[pi])}`);};
  const local=Object.keys(cityPts).filter(k=>+k.split("|")[0]===pi).map(k=>cityPts[k]).sort((a,b)=>b.pts-a.pts);show(local);
  try{const r=await sb("l38_city?select=city_key,city_name,points&prov_id=eq."+pi+"&order=points.desc&limit=600");const list=(r||[]).map(c=>({name:c.city_name,pts:+c.points}));list.forEach((c,k)=>{cityPts[pi+"|"+r[k].city_key]=c;});if($("card").classList.contains("on"))show(list);}catch(e){}}
-async function loadCityPts(){if(!myCity){$("tpCityVal").textContent="–";return;}try{const r=await sb("l38_city?select=points&prov_id=eq."+myCity.pi+"&city_key=eq."+encodeURIComponent(myCity.name.toLowerCase()));$("tpCityVal").textContent=fmt(r&&r[0]?r[0].points:0);}catch(e){}}
+async function loadCityPts(){if(!myCity){$("tpCityVal").textContent="–";return;}try{const r=await sb("l38_city?select=points&prov_id=eq."+myCity.pi+"&city_key=eq."+encodeURIComponent(myCity.name.toLowerCase()));$("tpCityVal").textContent=fmt(r&&r[0]?r[0].points:0);fitTap();}catch(e){}}
 const TY=[75.4,79.3,83.2,87.2,91.0];
 function renderTap(){if(tapPi<0)return;const p=P[tapPi];$("tpPoin").textContent=fmt(provPts[tapPi]);$("tpWarga").textContent=fmt(p.houses.length);$("tpCity").textContent=myCity?myCity.name:"Pilih kab/kota ▾";
  const rk=P.map(q=>q.i).sort((a,b)=>provPts[b]-provPts[a]||a-b);let top=rk.slice(0,5);if(rk.indexOf(tapPi)>4)top=rk.slice(0,4).concat([tapPi]);
- $("tpRows").innerHTML=top.map((pi,k)=>{const r=rk.indexOf(pi)+1,y=TY[k];return (pi===tapPi?`<div class="thl" style="top:${y}%"></div>`:"")+(k>2?`<div class="trk" style="top:${y}%">${r}</div>`:"")+`<div class="trow" style="top:${y}%"><img src="${embURL(pi)}" alt=""><span>${esc(P[pi].name)}</span><span class="p">${fmt(provPts[pi])}</span></div>`;}).join("");}
+ $("tpRows").innerHTML=top.map((pi,k)=>{const r=rk.indexOf(pi)+1,y=TY[k];return (pi===tapPi?`<div class="thl" style="top:${y}%"></div>`:"")+(k>2?`<div class="trk" style="top:${y}%">${r}</div>`:"")+`<div class="trow" style="top:${y}%"><img src="${embURL(pi)}" alt=""><span>${esc(P[pi].name)}</span><span class="p">${fmt(provPts[pi])}</span></div>`;}).join("");fitTap();}
+function fitIn(el,frac,base,min){if(!el)return;const W=$("tapbox").clientWidth*frac;let f=base;el.style.fontSize=f+"cqw";while(el.offsetWidth>W&&f>min){f-=.15;el.style.fontSize=f+"cqw";}}
+function fitTap(){fitIn($("tpPoin"),.31,6.2,2);fitIn($("tpWarga"),.2,4,1.6);fitIn($("tpCityVal"),.18,2.8,1.2);document.querySelectorAll("#tpRows .trow .p").forEach(e=>fitIn(e,.17,2,1));}
 function tapMsg(t){const m=$("tpMsg");m.textContent=t;m.classList.add("on");clearTimeout(m._h);m._h=setTimeout(()=>m.classList.remove("on"),2200);}
 async function openTap(pi){tapPi=pi;myCity=null;try{myCity=JSON.parse(localStorage.getItem("l38-city-"+pi)||"null");}catch(e){}if(myCity&&myCity.pi!==pi)myCity=null;const kb=pi===19;["tpTitle","tpPoinLbl","tpWargaLbl"].forEach(id=>$(id).classList.toggle("on",!kb));
  $("tpTitle").textContent=P[pi].name.toUpperCase();$("tpPoinLbl").innerHTML="Poin<br>"+esc(P[pi].name);$("tpWargaLbl").innerHTML="Warga<br>"+esc(P[pi].name);
@@ -779,7 +785,7 @@ async function doTap(){const now=performance.now();if(now-lastTap<500)return;if(
  lastTap=now;const b=$("tpTap");b.classList.add("cd");setTimeout(()=>b.classList.remove("cd"),500);
  try{const a=coinPool[coinI++%coinPool.length];a.currentTime=0;a.play().catch(()=>{});}catch(e){}
  const fx=document.createElement("div");fx.className="fx";fx.textContent="+1";$("tpFx").appendChild(fx);setTimeout(()=>fx.remove(),950);
- provPts[tapPi]++;renderTap();const cv=$("tpCityVal");cv.textContent=fmt((parseInt(cv.textContent.replace(/\D/g,""))||0)+1);
+ provPts[tapPi]++;renderTap();const cv=$("tpCityVal");cv.textContent=fmt((parseInt(cv.textContent.replace(/\D/g,""))||0)+1);fitTap();
  try{const r=await rpc("l38_tap",{p_client:clientId,p_prov:tapPi,p_city:myCity.name,p_city_prov:myCity.pi});
   if(r&&r.ok){provPts[tapPi]=Math.max(provPts[tapPi],+r.prov);cv.textContent=fmt(r.city);renderTap();}
   else if(r&&r.err!=="slow"){provPts[tapPi]--;renderTap();tapMsg(r.err==="busy"?"Terlalu banyak tap, pelan-pelan ya":"Tap ditolak");}}
@@ -802,7 +808,7 @@ $("tpCityBtn").onclick=()=>openCitySheet(tapPi);$("tpClose").onclick=closeTap;$(
 $("tpHelp").onclick=()=>tapMsg("Pilih kotamu, lalu tekan TAP untuk +1 poin provinsi ini. Jeda 0,5 detik per tap.");
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
-addEventListener("resize",resize);
+addEventListener("resize",resize);addEventListener("resize",()=>{if(tapPi>=0)fitTap();});
 const tmp=new THREE.Vector3();
 function frame(now){U.t.value=now/1000;seaLife(now/1000);
  if(anim){const k=Math.min(1,(now-anim.t0)/anim.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
