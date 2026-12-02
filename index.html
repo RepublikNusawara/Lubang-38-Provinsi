@@ -381,7 +381,7 @@ body.gate .card .x,body.gate #cBack{display:none!important}
 .search .lgn.lgo{right:auto;background:#555;box-shadow:0 2px 0 #222}
 </style></head>
 <body><div id="stage"><div class="hud"><div class="day">HARI <span id="hDay">1</span></div><div class="cnt">💬 = 🏠 · <b id="hCnt">0</b> RUMAH · 38 PROVINSI</div></div></div>
-<div class="search"><div class="ver" id="ver">Publik v43</div><button class="lgn" id="bLogin">👤 Masuk</button><button class="lgn lgo" id="bLogout" style="display:none">Keluar</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
+<div class="search"><div class="ver" id="ver">Publik v44</div><button class="lgn" id="bLogin">👤 Masuk</button><button class="lgn lgo" id="bLogout" style="display:none">Keluar</button><div class="sh"><b>Cari rumahmu</b><span id="vCnt">memuat…</span></div>
 <input id="q" type="search" placeholder="Cari username atau provinsi, contoh: @nama.kamu / Jawa Timur" autocomplete="off" aria-label="Cari username atau provinsi"><div id="res"></div></div>
 <div class="focus" id="focus"><div class="big" id="fName"></div><div class="sub" id="fSub"></div></div>
 <div class="card" id="card" role="dialog" aria-live="polite"><div class="hd"><span class="tl"><button class="x bk" id="cBack" aria-label="Kembali" style="display:none">‹</button><span id="cTitle"></span></span><button class="x" id="cX" aria-label="Tutup">✕</button></div><div class="cscroll"><table><tbody id="cBody"></tbody></table><div id="cAdm"></div></div><div class="tot" id="cTot" style="display:none"></div></div>
@@ -1262,7 +1262,7 @@ const kick=()=>{if(bgmOn&&(!bgmEl||bgmEl.paused))startBGM();};
 ["pointerdown","touchend","click","keydown"].forEach(t=>document.addEventListener(t,kick,true));
 
 /* ---------- Supabase ---------- */
-const SB_URL="https://zqxsetftvbhrsszzpqlp.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpxeHNldGZ0dmJocnNzenpwcWxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzMzk3MzksImV4cCI6MjExMDkxNTczOX0.eV-UI437ZdZltBuv7fNaXReEPOS2UjWKIEh0LMFEXEY";
+const SB_URL="https://lvffysleofnbqfjrlboa.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2ZmZ5c2xlb2ZuYnFmanJsYm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzE2MDksImV4cCI6MjEwOTkwNzYwOX0.qFODY6OvJJlmC4gmB1Rt75ht3bBoO1-rqbHVQ01MuZ8";
 async function sb(path,opt={}){const r=await fetch(SB_URL+"/rest/v1/"+path,Object.assign({},opt,{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"}}));if(!r.ok)throw new Error("HTTP "+r.status);const t=await r.text();return t?JSON.parse(t):null;}
 const rpc=(fn,a)=>sb("rpc/"+fn,{method:"POST",body:JSON.stringify(a)});
 const fmt=n=>Number(n||0).toLocaleString("id-ID");
